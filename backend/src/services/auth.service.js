@@ -6,6 +6,7 @@ const { generateToken } = require('../utils/jwt.util');
 const registerUser = async ({ email, password, full_name, role }) => {
   const normalizedEmail = email.trim().toLowerCase();
 
+  // Check duplicate email using Sequelize MySQL syntax
   const existingUser = await User.findOne({ where: { email: normalizedEmail } });
   if (existingUser) {
     throw new ApiError(409, 'Email is already registered');
@@ -13,6 +14,7 @@ const registerUser = async ({ email, password, full_name, role }) => {
 
   const hashedPassword = await hashPassword(password);
 
+  // Explicitly set is_active: true because MySQL TINYINT(1) defaults to 0
   const newUser = await User.create({
     email: normalizedEmail,
     password: hashedPassword,
@@ -21,13 +23,17 @@ const registerUser = async ({ email, password, full_name, role }) => {
     is_active: true,
   });
 
+  // Auto-initialize skeleton profile using singular snake_case foreign key (user_id)
   try {
     if (role === 'CANDIDATE') {
       const CandidateProfile = require('../models/candidateProfile.model');
       await CandidateProfile.create({ user_id: newUser.id });
     } else if (role === 'EMPLOYER') {
       const Company = require('../models/company.model');
-      await Company.create({ owner_id: newUser.id, name: `${full_name.trim()}'s Company` });
+      await Company.create({
+        user_id: newUser.id,
+        name: `${full_name.trim()}'s Company`,
+      });
     }
   } catch (profileErr) {
     console.warn(`[Auth] Auto-profile init skipped: ${profileErr.message}`);
@@ -46,6 +52,7 @@ const registerUser = async ({ email, password, full_name, role }) => {
       email: newUser.email,
       full_name: newUser.full_name,
       role: newUser.role,
+      is_active: Boolean(newUser.is_active),
     },
   };
 };
@@ -58,8 +65,9 @@ const loginUser = async ({ email, password }) => {
     throw new ApiError(401, 'Invalid email or password');
   }
 
-  if (user.is_active === false || user.status === 'HIDDEN_TIER1') {
-    throw new ApiError(403, 'Account is locked or suspended. Please contact support.');
+  // Handle both boolean false and MySQL TINYINT(1) 0
+  if (!user.is_active) {
+    throw new ApiError(403, 'Account is locked or inactive. Please contact support.');
   }
 
   const isMatch = await comparePassword(password, user.password);
@@ -80,6 +88,7 @@ const loginUser = async ({ email, password }) => {
       email: user.email,
       full_name: user.full_name,
       role: user.role,
+      is_active: Boolean(user.is_active),
     },
   };
 };
