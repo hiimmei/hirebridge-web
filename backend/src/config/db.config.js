@@ -1,7 +1,7 @@
 ﻿const { Sequelize } = require('sequelize');
 
 const sequelize = new Sequelize(
-  process.env.DB_NAME || 'hirebridge',
+  process.env.DB_NAME || 'hirebridge_db',
   process.env.DB_USER || 'root',
   process.env.DB_PASSWORD || '',
   {
@@ -9,17 +9,17 @@ const sequelize = new Sequelize(
     port: Number(process.env.DB_PORT) || 3306,
     dialect: 'mysql',
     logging: false,
+    define: {
+      underscored: true,
+      timestamps: true,
+    },
   }
 );
 
 const connectDB = async () => {
   try {
     await sequelize.authenticate();
-    console.log('[Database] MySQL connected successfully');
-
-    // Automatically sync models to MySQL tables during development
-    await sequelize.sync({ alter: true });
-    console.log('[Database] Tables synchronized');
+    console.log(`[Database] Connected to MySQL (${process.env.DB_NAME || 'hirebridge_db'})`);
   } catch (error) {
     console.error(`[Database] MySQL connection failed: ${error.message}`);
     process.exit(1);
