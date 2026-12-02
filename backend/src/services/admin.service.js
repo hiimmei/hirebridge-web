@@ -25,7 +25,7 @@ const createConsultantAccount = async ({ email, password, full_name }) => {
     email: consultant.email,
     full_name: consultant.full_name,
     role: consultant.role,
-    is_active: consultant.is_active,
+    is_active: Boolean(consultant.is_active),
   };
 };
 
@@ -40,7 +40,7 @@ const getAllUsers = async ({ role, page = 1, limit = 10 }) => {
   const { rows: users, count: total } = await User.findAndCountAll({
     where: whereClause,
     attributes: { exclude: ['password'] },
-    order: [['createdAt', 'DESC']],
+    order: [['created_at', 'DESC']],
     offset,
     limit: Number(limit),
   });
@@ -69,12 +69,13 @@ const modifyUserAccount = async (targetUserId, updates, currentAdminId) => {
   const allowedUpdates = {};
   if (updates.full_name !== undefined) allowedUpdates.full_name = updates.full_name.trim();
   if (updates.role !== undefined) allowedUpdates.role = updates.role;
-  if (updates.is_active !== undefined) allowedUpdates.is_active = updates.is_active;
+  if (updates.is_active !== undefined) allowedUpdates.is_active = Boolean(updates.is_active);
 
   await user.update(allowedUpdates);
 
   const sanitizedUser = user.toJSON();
   delete sanitizedUser.password;
+  sanitizedUser.is_active = Boolean(sanitizedUser.is_active);
   return sanitizedUser;
 };
 
