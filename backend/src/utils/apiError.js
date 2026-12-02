@@ -1,1 +1,14 @@
-﻿// Utility: apiError.js
+﻿/**
+ * Custom operational error class with HTTP status code and validation details
+ */
+class ApiError extends Error {
+  constructor(statusCode, message, errors = []) {
+    super(message);
+    this.statusCode = statusCode;
+    this.errors = errors;
+    this.isOperational = true;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
+module.exports = ApiError;
