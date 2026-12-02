@@ -1,1 +1,199 @@
-﻿# API Specification (Swagger / Postman Export)
+﻿openapi: 3.0.3
+info:
+  title: HireBridge Recruitment Web Application API
+  version: 1.0.0
+  description: Phase 1 Structure API Specification (Synchronized with MySQL 8.x Schema)
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        email:
+          type: string
+          example: candidate01@hirebridge.vn
+        full_name:
+          type: string
+          example: Nguyen Van A
+        role:
+          type: string
+          enum: [CANDIDATE, EMPLOYER, CONSULTANT, ADMIN]
+        is_active:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+paths:
+  /health:
+    get:
+      summary: Server health check
+      responses:
+        '200':
+          description: Server is running
+
+  /auth/register:
+    post:
+      summary: Register a new Candidate or Employer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name, role]
+              properties:
+                email:
+                  type: string
+                  example: candidate01@hirebridge.vn
+                password:
+                  type: string
+                  example: HireBridge@2026
+                full_name:
+                  type: string
+                  example: Nguyen Van A
+                role:
+                  type: string
+                  enum: [CANDIDATE, EMPLOYER]
+      responses:
+        '201':
+          description: Account registered successfully
+        '400':
+          description: Invalid payload or disallowed role
+        '409':
+          description: Email already registered
+
+  /auth/login:
+    post:
+      summary: Login for all roles (CANDIDATE, EMPLOYER, CONSULTANT, ADMIN)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: admin@hirebridge.vn
+                password:
+                  type: string
+                  example: HireBridge@2026
+      responses:
+        '200':
+          description: Returns JWT accessToken and user object
+        '401':
+          description: Invalid credentials
+        '403':
+          description: Account locked or inactive
+
+  /auth/me:
+    get:
+      summary: Get current authenticated user info
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current user profile
+        '401':
+          description: Missing or invalid token
+
+  /admin/consultants:
+    post:
+      summary: Create a new Consultant staff account (ADMIN only)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name]
+              properties:
+                email:
+                  type: string
+                  example: consultant01@hirebridge.vn
+                password:
+                  type: string
+                  example: HireBridge@2026
+                full_name:
+                  type: string
+                  example: Tran Thi Tu Van
+      responses:
+        '201':
+          description: Consultant created
+        '403':
+          description: Forbidden (Non-admin role)
+
+  /admin/users:
+    get:
+      summary: List all users with optional role filter and pagination (ADMIN only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: role
+          schema:
+            type: string
+            enum: [CANDIDATE, EMPLOYER, CONSULTANT, ADMIN]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Paginated user list ordered by created_at DESC
+
+  /admin/users/{id}:
+    patch:
+      summary: Modify user account status (lock/unlock) or role (ADMIN only)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            example: 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name:
+                  type: string
+                role:
+                  type: string
+                  enum: [CANDIDATE, EMPLOYER, CONSULTANT, ADMIN]
+                is_active:
+                  type: boolean
+      responses:
+        '200':
+          description: User updated successfully
