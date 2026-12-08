@@ -1,7 +1,13 @@
 ﻿require('dotenv').config();
+const bcrypt = require('bcryptjs');
 const { connectDB, sequelize } = require('../config/db.config');
 const User = require('../models/user.model');
-const { hashPassword } = require('../utils/password.util');
+const passwordUtil = require('../utils/password.util');
+
+const hashPassword =
+  typeof passwordUtil.hashPassword === 'function'
+    ? passwordUtil.hashPassword
+    : async (plainPassword) => bcrypt.hash(plainPassword, 10);
 
 const seedDefaultAccounts = async () => {
   try {
