@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS users (
         'ADMIN'
     ) NOT NULL,
 
-    is_active TINYINT(1) NOT NULL DEFAULT 0,
+    is_active TINYINT NOT NULL DEFAULT 0,
 
     created_at DATETIME NOT NULL
         DEFAULT CURRENT_TIMESTAMP,
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS candidate_profiles (
 
     avatar_url VARCHAR(500) NULL,
 
-    is_public TINYINT(1) NOT NULL DEFAULT 0,
+    is_public TINYINT NOT NULL DEFAULT 0,
 
     created_at DATETIME NOT NULL
         DEFAULT CURRENT_TIMESTAMP,

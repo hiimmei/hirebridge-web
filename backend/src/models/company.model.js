@@ -103,7 +103,7 @@ const Company = sequelize.define(
         fields: ['name'],
       },
       {
-        name: 'idx_companies_verified_status',
+        name: 'idx_companies_verify_status',
         fields: ['verify_status'],
       },
     ],
