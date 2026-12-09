@@ -2,7 +2,7 @@ import axios from 'axios';
 import { TOKEN_KEY, USER_KEY } from '@/utils/constants';
 
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   timeout: 15000,
 });
 
@@ -30,7 +30,7 @@ client.interceptors.response.use(
     if (e.status === 401) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
-      if (!window.location.pathname.startsWith('/login')) window.location.assign('/login');
+      if (!window.location.pathname.startsWith('/login') && !err.config?.url?.startsWith('/auth/')) window.location.assign('/login');
     } else if (e.status === 403) {
       window.location.assign('/403');
     }

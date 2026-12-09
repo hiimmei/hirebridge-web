@@ -1,3 +1,9 @@
+import { USE_MOCK } from '@/mocks/utils';
+import { useQuery } from '@tanstack/react-query';
+import { listJobs } from '@/api/jobApi';
+import JobCard from '@/features/jobs/components/JobCard';
+import ErrorMessage from '@/components/ui/ErrorMessage';
+import Spinner from '@/components/ui/Spinner';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BadgeCheck, Banknote, Gauge, MessageSquareReply, Route, UserCheck } from 'lucide-react';
@@ -16,6 +22,7 @@ const USPS = [
 export default function HomePage() {
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState('');
+  const latest = useQuery({queryKey:['home-latest'],queryFn:()=>listJobs({page:1,pageSize:6})});
 
   return (
     <div className="space-y-12">
@@ -31,11 +38,12 @@ export default function HomePage() {
             navigate(`/jobs${keyword.trim() ? `?keyword=${encodeURIComponent(keyword.trim())}` : ''}`);
           }}
         >
-          <Input className="flex-1 text-slate-900" aria-label="Từ khoá" placeholder="Bạn muốn làm vị trí gì?" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
-          <Button type="submit" variant="secondary">Tìm việc</Button>
+          <Input disabled={!USE_MOCK} className="flex-1 text-slate-900" aria-label="Từ khoá" placeholder="Bạn muốn làm vị trí gì?" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+          <Button type="submit" variant="secondary">{USE_MOCK ? "Tìm việc" : "Xem việc làm"}</Button>
         </form>
       </section>
 
+      <section><h2 className="mb-4 text-2xl font-semibold">Việc làm mới nhất</h2>{latest.isLoading && <Spinner />}{latest.isError && <ErrorMessage error={latest.error} onRetry={latest.refetch}/>}<div className="grid gap-4 md:grid-cols-2">{latest.data?.items.map(job=><JobCard key={job.id} job={job}/>)}</div>{latest.data?.items.length===0 && <p>Chưa có việc làm.</p>}</section>
       <section>
         <h2 className="mb-1 text-center text-2xl font-semibold">Vì sao HireBridge, không phải LinkedIn?</h2>
         <p className="mb-6 text-center text-sm text-slate-500">Không có social feed, chỉ tập trung vào tuyển dụng.</p>

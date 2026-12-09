@@ -1,3 +1,4 @@
+import { USE_MOCK } from '@/mocks/utils';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,7 +40,7 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h1 className="mb-1 text-2xl font-semibold">Đăng nhập</h1>
-      <p className="mb-5 text-sm text-slate-500">Mock: dùng candidate@test.com / employer@test.com / consultant@test.com / admin@test.com</p>
+      <p className="mb-5 text-sm text-slate-500">{USE_MOCK ? "Mock: dùng candidate@test.com / employer@test.com / consultant@test.com / admin@test.com" : "Login API chưa có trong backend được cung cấp."}</p>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <ErrorMessage error={serverError} />
         <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
