@@ -7,7 +7,7 @@ const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 100;
 
 /**
- * Validate a positive integer query parameter.
+ * Validate a positive integer parameter.
  */
 const parsePositiveInteger = (
   value,
@@ -91,6 +91,40 @@ const getJobs = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/home/jobs/:id
+ * Retrieve an approved job by ID.
+ *
+ * Access: Public
+ */
+const getJobDetail = async (req, res, next) => {
+  try {
+    const jobId = parsePositiveInteger(
+      req.params.id,
+      undefined,
+      'Job ID',
+      4294967295
+    );
+
+    const job = await homeService.getJobById(jobId);
+
+    if (!job) {
+      throw new ApiError(404, 'Job not found');
+    }
+
+    return sendSuccess(
+      res,
+      200,
+      'Job details retrieved successfully',
+      job
+    );
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getJobs,
+  getJobDetail,
 };
