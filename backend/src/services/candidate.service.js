@@ -4,6 +4,8 @@
   CandidateProfile,
 } = require('../models');
 
+const ApiError = require('../utils/apiError');
+
 /**
  * Retrieve a candidate's profile by user ID.
  */
@@ -53,21 +55,47 @@ const getProfile = async (userId, transaction) => {
 };
 
 /**
- * Update basic candidate profile information.
+ * Validate education, skills and experience.
+ */
+const validateProfileArrays = (data) => {
+  const arrayFields = [
+    'education',
+    'skills',
+    'experience',
+  ];
+
+  for (const field of arrayFields) {
+    if (
+      data[field] !== undefined &&
+      !Array.isArray(data[field])
+    ) {
+      throw new ApiError(
+        400,
+        `${field} must be an array`
+      );
+    }
+  }
+};
+
+/**
+ * Update candidate profile information.
  *
  * @param {number} userId - Authenticated user ID.
- * @param {Object} data - Basic profile information.
+ * @param {Object} data - Profile information.
  * @returns {Promise<Object|null>} Updated profile.
  */
-const updateBasicProfile = async (userId, data) => {
+const updateProfile = async (userId, data) => {
+  validateProfileArrays(data);
+
   return sequelize.transaction(async (transaction) => {
-    // 1. Find and lock the candidate account.
+    // 1. Find and lock candidate account.
     const user = await User.findOne({
       where: {
         id: userId,
         role: 'CANDIDATE',
         is_active: true,
       },
+
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
@@ -86,7 +114,7 @@ const updateBasicProfile = async (userId, data) => {
       );
     }
 
-    // 3. Find or create the candidate profile.
+    // 3. Find or create candidate profile.
     const [profile] = await CandidateProfile.findOrCreate({
       where: {
         user_id: userId,
@@ -104,6 +132,9 @@ const updateBasicProfile = async (userId, data) => {
       'phone',
       'address',
       'bio',
+      'education',
+      'skills',
+      'experience',
     ];
 
     const profileData = {};
@@ -122,12 +153,16 @@ const updateBasicProfile = async (userId, data) => {
       );
     }
 
-    // 6. Return the updated profile.
+    // 6. Return updated profile.
     return getProfile(userId, transaction);
   });
 };
 
+// Maintain compatibility with Commit 13.
+const updateBasicProfile = updateProfile;
+
 module.exports = {
   getProfile,
   updateBasicProfile,
+  updateProfile,
 };
