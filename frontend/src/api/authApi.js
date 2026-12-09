@@ -19,6 +19,6 @@ export async function register(payload) {
     await mockDelay();
     return { token: 'mock-token', user: { id: 2, email: payload.email, fullName: payload.fullName, role: payload.role, status: 'active' } };
   }
-  const res = await client.post('/auth/register', payload);
+  const res = await client.post('/auth/register', {email:payload.email,password:payload.password,full_name:payload.fullName,role:payload.role.toUpperCase()});
   return res.data.data;
 }

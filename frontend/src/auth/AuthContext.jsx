@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { USE_MOCK } from '@/mocks/utils';
 import * as authApi from '@/api/authApi';
 import { TOKEN_KEY, USER_KEY } from '@/utils/constants';
 
@@ -6,6 +7,8 @@ const AuthContext = createContext(null);
 
 function readStoredUser() {
   try {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token || (token === "mock-token") !== USE_MOCK) { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); return null; }
     return JSON.parse(localStorage.getItem(USER_KEY));
   } catch {
     return null;
@@ -16,6 +19,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser);
 
   const persist = useCallback(({ token, user: u }) => {
+    if (!token || !u?.role) throw {message:"Máy chủ chưa trả về phiên đăng nhập hợp lệ"};
+    u = {...u, role:u.role.toLowerCase(), fullName:u.fullName ?? u.full_name};
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(u));
     setUser(u);
