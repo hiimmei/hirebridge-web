@@ -1,11 +1,37 @@
+import {useState} from 'react';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {useAuth} from '@/auth/AuthContext';
+import {getProfile,updateProfile,updateExtras,completeness} from '@/api/candidateApi';
+import {USE_MOCK} from '@/mocks/utils';
 import PageHeader from '@/components/ui/PageHeader';
-
-// Owner: Đức · FR-CAN-01,02,03,06
-export default function CandidateProfilePage() {
-  return (
-    <div>
-      <PageHeader title="Hồ sơ của tôi" subtitle="FR-CAN-01,02,03,06" />
-      <p className="text-slate-500">TODO: Hồ sơ của tôi</p>
-    </div>
-  );
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
+import Spinner from '@/components/ui/Spinner';
+import ErrorMessage from '@/components/ui/ErrorMessage';
+const section='rounded-xl border border-slate-200 bg-white p-5 space-y-4';
+const prefFields=['location','desired_position','level','work_type','expected_salary_min','expected_salary_max'];
+const labels={location:'Địa điểm',desired_position:'Vị trí mong muốn',level:'Cấp bậc',work_type:'Hình thức',expected_salary_min:'Lương tối thiểu (VND)',expected_salary_max:'Lương tối đa (VND)',school:'Trường',major:'Ngành',company:'Công ty',position:'Vị trí',description:'Mô tả',name:'Tên dự án',github:'GitHub URL',demo:'Demo URL'};
+function Rows({title,rows,fields,onChange}){return <section className={section}><h2 className="font-semibold">{title}</h2>{rows.map((r,i)=><div key={i} className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-2">{fields.map(f=><Input key={f} label={labels[f]} value={r[f]??''} onChange={e=>onChange(rows.map((x,j)=>j===i?{...x,[f]:e.target.value}:x))}/>)}<Button type="button" variant="danger" onClick={()=>onChange(rows.filter((_,j)=>j!==i))}>Xóa mục</Button></div>)}<Button type="button" variant="secondary" onClick={()=>onChange([...rows,Object.fromEntries(fields.map(f=>[f,'']))])}>+ Thêm mục</Button></section>}
+function Editor({record,user}){
+ const qc=useQueryClient();const p=record.candidateProfile||{};
+ const [data,setData]=useState({full_name:record.full_name||'',phone:p.phone||'',address:p.address||'',bio:p.bio||'',education:p.education||[],skills:(p.skills||[]).join(', '),experience:p.experience||[],preferences:p.preferences||{}});
+ const [projects,setProjects]=useState(p.projects||[]);const [visible,setVisible]=useState(!!p.is_public);const [error,setError]=useState(null);const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);
+ const change=(k,v)=>setData(d=>({...d,[k]:v}));
+ async function submit(e){e.preventDefault();setBusy(true);setError(null);setMessage('');try{
+  const preferences={};for(const k of prefFields){const v=data.preferences[k];if(v!==undefined&&String(v).trim()!=='')preferences[k]=k.startsWith('expected_salary')?Number(v):String(v).trim();}
+  const payload={...data,full_name:data.full_name.trim(),phone:data.phone.trim()||null,skills:data.skills.split(',').map(s=>s.trim()).filter(Boolean),preferences};
+  if(!payload.full_name)throw {message:'Vui lòng nhập họ tên.'};
+  if(payload.phone&&(!/^\+?[0-9][0-9 ()-]{6,19}$/.test(payload.phone)||payload.phone.replace(/\D/g,'').length<7||payload.phone.replace(/\D/g,'').length>15))throw {message:'Số điện thoại không hợp lệ.'};
+  if(payload.skills.some(s=>s.length>100)||payload.education.some(x=>!x.school?.trim()||!x.major?.trim())||payload.experience.some(x=>!x.company?.trim()||!x.position?.trim()))throw {message:'Kiểm tra kỹ năng, trường/ngành và công ty/vị trí.'};
+  for(const k of ['expected_salary_min','expected_salary_max'])if(k in preferences&&(!Number.isSafeInteger(preferences[k])||preferences[k]<0))throw {message:'Lương phải là số nguyên không âm.'};
+  if(preferences.expected_salary_min>preferences.expected_salary_max)throw {message:'Lương tối thiểu không được vượt tối đa.'};
+  if(USE_MOCK){for(const project of projects){if(!project.name?.trim())throw {message:'Nhập tên dự án.'};for(const k of ['github','demo'])if(project[k]&&!/^https?:\/\//i.test(project[k]))throw {message:'Link dự án phải bắt đầu bằng http:// hoặc https://.'};}}
+  let result=await updateProfile(user,payload);if(USE_MOCK)result=await updateExtras(user,{projects,is_public:visible});qc.setQueryData(['candidate-profile',user.email],result);setMessage(USE_MOCK?'Đã lưu dữ liệu demo trên trình duyệt.':'Đã lưu hồ sơ lên máy chủ.');
+ }catch(e){setError(e);}finally{setBusy(false);}}
+ return <form onSubmit={submit} className="space-y-5"><ErrorMessage error={error}/>{message&&<p role="status" className="rounded-lg bg-emerald-50 p-3 text-emerald-800">{message}</p>}<section className={section}><h2 className="font-semibold">Thông tin cá nhân</h2><div className="grid gap-3 sm:grid-cols-2">{['full_name','phone','address','bio'].map((k,i)=><Input key={k} label={['Họ tên','Điện thoại','Địa chỉ','Giới thiệu'][i]} value={data[k]} maxLength={[255,20,255,5000][i]} required={i===0} onChange={e=>change(k,e.target.value)}/>)}</div></section>
+ <Rows title="Học vấn" rows={data.education} fields={['school','major']} onChange={v=>change('education',v)}/><section className={section}><h2 className="font-semibold">Kỹ năng</h2><Input label="Kỹ năng (phân cách bằng dấu phẩy)" value={data.skills} onChange={e=>change('skills',e.target.value)}/></section><Rows title="Kinh nghiệm" rows={data.experience} fields={['company','position','description']} onChange={v=>change('experience',v)}/>
+ <section className={section}><h2 className="font-semibold">Nguyện vọng nghề nghiệp</h2><div className="grid gap-3 sm:grid-cols-2">{prefFields.map(k=>['level','work_type'].includes(k)?<label key={k} className="text-sm">{labels[k]}<select className="mt-1 block w-full rounded-lg border border-slate-300 p-2" value={data.preferences[k]||''} onChange={e=>change('preferences',{...data.preferences,[k]:e.target.value})}><option value="">Chưa chọn</option>{(k==='level'?['INTERN','FRESHER','JUNIOR']:['ONSITE','REMOTE','HYBRID']).map(v=><option key={v}>{v}</option>)}</select></label>:<Input key={k} label={labels[k]} type={k.startsWith('expected_salary')?'number':'text'} min={0} maxLength={255} value={data.preferences[k]??''} onChange={e=>change('preferences',{...data.preferences,[k]:e.target.value})}/>)}</div></section>
+ {USE_MOCK?<><Rows title="Dự án / Portfolio (demo Phase 2)" rows={projects} fields={['name','description','github','demo']} onChange={setProjects}/><section className={section}><label><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Công khai hồ sơ (demo)</label></section></>:<p className="rounded-lg bg-amber-50 p-3">Portfolio và quyền riêng tư chưa có API Phase 2.</p>}
+ <section className={section}><h2 className="font-semibold">CV và ảnh đại diện</h2><p className="text-sm text-slate-600">Chưa hỗ trợ tải lên: cần API upload và cấu hình lưu trữ của nhóm.</p><Input label="CV PDF" type="file" accept="application/pdf" disabled/><Input label="Ảnh đại diện" type="file" accept="image/*" disabled/></section><Button type="submit" disabled={busy} loading={busy}>Lưu hồ sơ</Button></form>;
 }
+export default function CandidateProfilePage(){const {user}=useAuth();const q=useQuery({queryKey:['candidate-profile',user.email],queryFn:()=>getProfile(user)});return <div className="mx-auto max-w-4xl"><PageHeader title="Hồ sơ của tôi" subtitle={USE_MOCK?'Chế độ demo · dữ liệu lưu trên trình duyệt':'Hồ sơ kết nối Backend Phase 1'}/>{q.isLoading?<Spinner/>:q.isError?<ErrorMessage error={q.error} onRetry={q.refetch}/>:<><p className="mb-2 text-sm">Hoàn thiện hồ sơ (ước tính giao diện): {completeness(q.data)}%</p><progress className="mb-5 w-full" max="100" value={completeness(q.data)}/><Editor key={user.email} record={q.data} user={user}/></>}</div>}
