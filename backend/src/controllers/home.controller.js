@@ -124,7 +124,43 @@ const getJobDetail = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/home/companies/:id
+ * Retrieve an approved company and its approved jobs.
+ *
+ * Access: Public
+ */
+const getCompanyDetail = async (req, res, next) => {
+  try {
+    const companyId = parsePositiveInteger(
+      req.params.id,
+      undefined,
+      'Company ID',
+      4294967295
+    );
+
+    const company = await homeService.getCompanyById(
+      companyId
+    );
+
+    if (!company) {
+      throw new ApiError(404, 'Company not found');
+    }
+
+    return sendSuccess(
+      res,
+      200,
+      'Company details retrieved successfully',
+      company
+    );
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getJobs,
   getJobDetail,
+  getCompanyDetail,
 };

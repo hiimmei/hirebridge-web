@@ -13,4 +13,7 @@ router.get('/jobs', homeController.getJobs);
 // GET /api/home/jobs/:id
 router.get('/jobs/:id', homeController.getJobDetail);
 
+// GET /api/home/companies/:id
+router.get('/companies/:id', homeController.getCompanyDetail);
+
 module.exports = router;
