@@ -8,6 +8,5 @@ export async function getCatalog() {
     await mockDelay(150);
     return { locations: LOCATIONS, industries: INDUSTRIES, skills: SKILLS };
   }
-  const res = await client.get('/catalog');
-  return res.data.data;
+  return { locations: [], industries: [], skills: [] }; // No catalog endpoint in supplied backend.
 }

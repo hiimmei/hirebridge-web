@@ -1,4 +1,5 @@
 import client from './client';
+import { normalizeCompany, normalizeJob } from './homeAdapter';
 import { USE_MOCK, mockDelay } from '@/mocks/utils';
 import { getDb, saveDb, fail, MY_COMPANY_ID } from '@/mocks/db';
 
@@ -9,7 +10,8 @@ export async function getCompany(id) {
     await mockDelay();
     return findCompany(id) || fail(404, 'Không tìm thấy công ty');
   }
-  return (await client.get(`/companies/${id}`)).data.data;
+  const c = (await client.get(`/home/companies/${id}`)).data.data;
+  return {...normalizeCompany(c), jobs: (c.jobs || []).map(j => normalizeJob({...j, company:c}))};
 }
 
 export async function getMyCompany() {
