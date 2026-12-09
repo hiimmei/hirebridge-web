@@ -2,6 +2,48 @@
 const { sendSuccess } = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
 
+const DEFAULT_PAGE = 1;
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 100;
+
+/**
+ * Validate a positive integer query parameter.
+ */
+const parsePositiveInteger = (
+  value,
+  defaultValue,
+  fieldName,
+  maxValue = Number.MAX_SAFE_INTEGER
+) => {
+  if (value === undefined) {
+    return defaultValue;
+  }
+
+  if (
+    typeof value !== 'string' ||
+    !/^[1-9]\d*$/.test(value)
+  ) {
+    throw new ApiError(
+      400,
+      `${fieldName} must be a positive integer`
+    );
+  }
+
+  const parsedValue = Number(value);
+
+  if (
+    !Number.isSafeInteger(parsedValue) ||
+    parsedValue > maxValue
+  ) {
+    throw new ApiError(
+      400,
+      `${fieldName} must not exceed ${maxValue}`
+    );
+  }
+
+  return parsedValue;
+};
+
 /**
  * GET /api/home/jobs
  * Retrieve paginated approved jobs.
@@ -10,18 +52,26 @@ const ApiError = require('../utils/apiError');
  */
 const getJobs = async (req, res, next) => {
   try {
-    const page = Number(req.query.page ?? 1);
-    const pageSize = Number(req.query.pageSize ?? 10);
+    const page = parsePositiveInteger(
+      req.query.page,
+      DEFAULT_PAGE,
+      'page'
+    );
 
-    if (
-      !Number.isSafeInteger(page) ||
-      page < 1 ||
-      !Number.isSafeInteger(pageSize) ||
-      pageSize < 1 ||
-      pageSize > 100 ||
-      !Number.isSafeInteger((page - 1) * pageSize)
-    ) {
-      throw new ApiError(400, 'Invalid pagination parameters');
+    const pageSize = parsePositiveInteger(
+      req.query.pageSize,
+      DEFAULT_PAGE_SIZE,
+      'pageSize',
+      MAX_PAGE_SIZE
+    );
+
+    const offset = (page - 1) * pageSize;
+
+    if (!Number.isSafeInteger(offset)) {
+      throw new ApiError(
+        400,
+        'Pagination offset is too large'
+      );
     }
 
     const result = await homeService.getApprovedJobs(
