@@ -29,12 +29,12 @@ export default function DashboardLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="hidden p-4 md:block">
+        <div className="p-4">
           <p className="mb-2 truncate text-xs text-slate-500">{user.email}</p>
           <Button variant="secondary" className="w-full" onClick={() => { logout(); navigate('/'); }}>Đăng xuất</Button>
         </div>
       </aside>
-      <main className="flex-1 p-4 md:p-8">
+      <main className="min-w-0 flex-1 p-4 md:p-8">
         <Outlet />
       </main>
     </div>
