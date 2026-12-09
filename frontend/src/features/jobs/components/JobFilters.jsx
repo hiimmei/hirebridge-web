@@ -32,6 +32,7 @@ export default function JobFilters({ values, onChange, onReset }) {
         <Select aria-label="Cấp bậc" placeholder="Mọi cấp bậc" value={values.level} onChange={(e) => onChange('level', e.target.value)} options={JOB_LEVELS} />
         <Select aria-label="Hình thức làm việc" placeholder="Mọi hình thức" value={values.workType} onChange={(e) => onChange('workType', e.target.value)} options={WORK_TYPES} />
         <Select aria-label="Mức lương" placeholder="Mọi mức lương" value={values.salaryMin} onChange={(e) => onChange('salaryMin', e.target.value)} options={SALARY_OPTIONS} />
+        <Select aria-label="Lương tối đa" placeholder="Không giới hạn lương" value={values.salaryMax} onChange={e=>onChange("salaryMax",e.target.value)} options={[8,12,15,20,30].map(n=>({value:String(n),label:`Đến ${n} triệu`}))}/>
         <Select aria-label="Ngành" placeholder="Mọi ngành" value={values.industryId} onChange={(e) => onChange('industryId', e.target.value)} options={industries.map((i) => ({ value: String(i.id), label: i.name }))} />
         <Select aria-label="Kỹ năng" placeholder="Mọi kỹ năng" value={values.skillId} onChange={(e) => onChange('skillId', e.target.value)} options={skills.map((s) => ({ value: String(s.id), label: s.name }))} />
       </div>
