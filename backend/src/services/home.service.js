@@ -1,7 +1,8 @@
-﻿const { Job } = require('../models');
+﻿const { Job, Company } = require('../models');
 
 /**
- * Retrieve approved jobs with pagination.
+ * Retrieve approved jobs with pagination
+ * and company information.
  *
  * @param {number} page - Current page number.
  * @param {number} pageSize - Number of jobs per page.
@@ -14,6 +15,20 @@ const getApprovedJobs = async (page = 1, pageSize = 10) => {
     where: {
       status: 'APPROVED',
     },
+
+    include: [
+      {
+        model: Company,
+        as: 'company',
+        attributes: [
+          'id',
+          'name',
+          'logo_url',
+          'industry_id',
+          'address',
+        ],
+      },
+    ],
 
     limit: pageSize,
     offset,
