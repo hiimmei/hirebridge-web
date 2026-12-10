@@ -1,5 +1,5 @@
 # HireBridge – Entity Relationship Diagram (ERD)
-
+![HireBridge Phase 1 ER Diagram](../database/ER-diagram.png)
 ## 1. Overview
 
 - Project: HireBridge
