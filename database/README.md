@@ -61,7 +61,7 @@ database/
 ### 1. Core Schema, ERD, Migrations & Seed Governance (Minh Đức — DB Lead)
 
 - [x] Chốt quy ước đặt tên bảng/cột/ENUM, quy tắc đặt tên tệp migration/seed và hướng dẫn chạy MySQL trong `database/README.md` để cả nhóm bám theo thống nhất.
-- [ ] Thiết kế sơ đồ quan hệ thực thể và đặc tả 7 bảng Phase 1 (`users`, `candidate_profiles`, `companies`, `jobs`, `saved_jobs`, `disputes`, `deletion_queues`) trong `docs/ERD.md`.
+- [x] Thiết kế sơ đồ quan hệ thực thể và đặc tả 7 bảng Phase 1 (`users`, `candidate_profiles`, `companies`, `jobs`, `saved_jobs`, `disputes`, `deletion_queues`) trong `docs/ERD.md`.
 - [ ] Viết script SQL khởi tạo trong `database/migrations/001_init_phase1_tables.sql` kèm đầy đủ PK/FK, ràng buộc lương bắt buộc (`salary_min <= salary_max`), trạng thái mặc định `PENDING`, và index tìm kiếm trên `jobs` để đảm bảo NFR-01 (< 3s với 1.000 bản ghi).
 - [ ] Xây dựng bộ dữ liệu mẫu trong `database/seeds/*` và phối hợp đồng bộ với `backend/src/seeders/*` (tài khoản `ADMIN` mặc định + $\ge 1.000$ tin tuyển dụng mẫu phục vụ test phân trang và bộ lọc).
 - [ ] Review và phê duyệt toàn bộ PR có chỉnh sửa schema, model Sequelize hoặc data contract từ các thành viên khác trước khi merge vào `main`.
