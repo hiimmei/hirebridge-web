@@ -595,7 +595,7 @@ and Backend Lead.
 
 Initial migration:
 
-database/migrations/001_init_phase1_tables.sql
+database/schema.sql
 
 Validation checklist:
 

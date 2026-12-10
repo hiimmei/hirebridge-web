@@ -344,8 +344,9 @@ hirebridge-web/
 │   └── README.md
 │
 ├── database/
-│   ├── migrations/
-│   ├── seeds/
+│   ├── schema.sql
+│   ├── seed-data.sql
+│   ├── ER-diagram.png
 │   └── README.md
 │
 ├── docs/
@@ -442,23 +443,18 @@ Mock data is stored in browser localStorage. To reset the mock database, remove 
 
 ### 7.5. Database Setup
 
-From the repository root, execute the initial SQL migration:
+From the repository root, initialize the database schema (`hirebridge_db` and all 7 Phase 1 tables):
 
 ```bash
-mysql -u root -p < database/migrations/001_init_phase1_tables.sql
+mysql -u root -p < database/schema.sql
 ```
+Next, populate the sample dataset (seeded role accounts, 10 sample companies, and 1,000 realistic jobs):
 
-Alternatively, open the migration file in MySQL Workbench and execute it against a local development database.
-
-The migration initializes the following database:
-
-```text
-hirebridge_db
+```bash
+mysql -u root -p hirebridge_db < database/seed-data.sql
 ```
-
-Do not execute unreviewed migrations against production data.
-
-The job seeding workflow and large-dataset requirements still require verification.
+Alternatively, open and execute database/schema.sql followed by database/seed-data.sql sequentially in MySQL Workbench, or run the idempotent Node.js seeders from backend/
+Do not execute unreviewed schema scripts against production data.
 
 ### 7.6. Backend Setup
 
@@ -732,9 +728,11 @@ AUTO_HARD_DELETED
 
 For the complete database schema and relationships, refer to:
 
-- [Entity Relationship Diagram](docs/ERD.md)
-- [Database Documentation](database/README.md)
-
+  - [Database Schema SQL](database/schema.sql)
+  - [Sample Seed Data SQL](database/seed-data.sql)
+  - [Visual ER Diagram](database/ER-diagram.png)
+  - [Entity Relationship Diagram Specification](docs/ERD.md)
+  - [Database Documentation](database/README.md)
 ---
 
 ## 10. Testing
@@ -841,8 +839,8 @@ Large-dataset performance testing remains pending.
 - [x] Database relationships
 - [x] Initial SQL migration
 - [x] Entity Relationship Diagram
-- [ ] Clean database migration verification
-- [ ] Large-scale job seeding verification
+- [x] Clean database migration verification
+- [x] Large-scale job seeding verification
 
 #### Backend Foundation
 

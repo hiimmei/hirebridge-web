@@ -11,8 +11,9 @@ Tài liệu quy ước thiết kế cơ sở dữ liệu, hướng dẫn chạy 
 ## Cấu trúc thư mục
 ```text
 database/
-├─ migrations/        # Các script SQL khởi tạo & cập nhật schema theo thứ tự
-├─ seeds/             # Các script SQL dữ liệu mẫu phục vụ dev/demo
+├─ schema.sql         # Script SQL khởi tạo database hirebridge_db và 7 bảng Phase 1
+├─ seed-data.sql      # Script SQL nạp dữ liệu mẫu (tài khoản mẫu, 10 công ty, 1.000 jobs)
+├─ ER-diagram.png     # Sơ đồ thực thể quan hệ (ERD) trực quan xuất từ MySQL Workbench
 └─ README.md          # Quy ước đặt tên, hướng dẫn chạy DB & tiến độ task
 ```
 > Sơ đồ ERD lưu tại `docs/ERD.md` và luôn đồng bộ cùng `docs/API_CONTRACT.md` và `backend/docs/swagger.yaml`.
@@ -28,10 +29,11 @@ database/
 - **Boolean & Timestamps:** Cột boolean bắt đầu bằng `is_` / `has_` (`TINYINT(1)`, mặc định `0`); mọi bảng đều có `created_at`, `updated_at` (thêm `deleted_at` nếu hỗ trợ xóa mềm).
 - **Trạng thái (ENUM / VARCHAR):** Dùng `UPPER_SNAKE_CASE` thống nhất toàn dự án (`CANDIDATE`, `EMPLOYER`, `CONSULTANT`, `ADMIN`; `PENDING`, `APPROVED`, `REJECTED`; `SUBMITTED`, `UNDER_REVIEW`, `SHORTLISTED`, `INTERVIEW`, `OFFER`, `HIRED`).
 - **Charset & Ràng buộc MVP:** Dùng `utf8mb4` / `utf8mb4_unicode_ci`; `jobs` bắt buộc `salary_min <= salary_max` (`NOT NULL`) và trạng thái mặc định `PENDING`; `applications` bắt buộc `rejection_reason` khi chuyển sang `REJECTED`.
-- **Tên tệp Migration & Seed:**
-  - Migration: `<STT_3_chữ_số>_<mô_tả>.sql` (VD: `001_init_phase1_tables.sql`, `002_add_mvp_matching_sla_tables.sql`).
-  - Seed: `<STT_3_chữ_số>_seed_<nhóm>.sql` (VD: `001_seed_admin_and_catalog.sql`, `002_seed_1000_jobs.sql`). Bắt buộc idempotent (`INSERT IGNORE` / `ON DUPLICATE KEY UPDATE`).
-
+```markdown
+- **Tên tệp Schema & Seed chuẩn:**
+  - `database/schema.sql`: Script khởi tạo toàn bộ bảng, khóa chính/khóa ngoại, ràng buộc và index.
+  - `database/seed-data.sql`: Script nạp dữ liệu mẫu chuẩn cho MySQL Workbench / CLI (đồng bộ với các script idempotent trong `backend/src/seeders/*.seeder.js`).
+  - Các mở rộng bảng ở giai đoạn sau (nếu có) đặt tại `database/` theo dạng `<STT_3_chữ_số>_<mô_tả>.sql` (VD: `002_add_mvp_tables.sql`).
 ---
 
 ## Hướng dẫn cài đặt & chạy Migration / Seed (Local)
@@ -45,14 +47,15 @@ database/
 2. **Cấu hình kết nối:** Copy `backend/.env.example` thành `backend/.env` và điền thông tin MySQL local (tuyệt đối không commit `.env`).
 3. **Chạy Migration theo thứ tự:**
    ```bash
-   mysql -u <user> -p hirebridge_db < database/migrations/001_init_phase1_tables.sql
+   mysql -u <user> -p hirebridge_db < database/schema.sql
    ```
-4. **Chạy Seed dữ liệu mẫu:**
+
+## Hướng dẫn cài đặt & chạy Schema / Seed (Local)
+
+1. **Cấu hình kết nối (nếu chạy kèm Backend):** Copy `backend/.env.example` thành `backend/.env` và điền thông tin MySQL local (tuyệt đối không commit `.env`).
+2. **Khởi tạo database và 7 bảng Phase 1 (`database/schema.sql`):**
    ```bash
-   mysql -u <user> -p hirebridge_db < database/seeds/001_seed_admin_and_catalog.sql
-   # Hoặc chạy seeder qua Sequelize ở backend (tạo tài khoản ADMIN & >= 1,000 jobs mẫu):
-   cd backend && npm run seed
-   ```
+   mysql -u root -p < database/schema.sql
 
 ---
 
@@ -62,8 +65,8 @@ database/
 
 - [x] Chốt quy ước đặt tên bảng/cột/ENUM, quy tắc đặt tên tệp migration/seed và hướng dẫn chạy MySQL trong `database/README.md` để cả nhóm bám theo thống nhất.
 - [x] Thiết kế sơ đồ quan hệ thực thể và đặc tả 7 bảng Phase 1 (`users`, `candidate_profiles`, `companies`, `jobs`, `saved_jobs`, `disputes`, `deletion_queues`) trong `docs/ERD.md`.
-- [ ] Viết script SQL khởi tạo trong `database/migrations/001_init_phase1_tables.sql` kèm đầy đủ PK/FK, ràng buộc lương bắt buộc (`salary_min <= salary_max`), trạng thái mặc định `PENDING`, và index tìm kiếm trên `jobs` để đảm bảo NFR-01 (< 3s với 1.000 bản ghi).
-- [ ] Xây dựng bộ dữ liệu mẫu trong `database/seeds/*` và phối hợp đồng bộ với `backend/src/seeders/*` (tài khoản `ADMIN` mặc định + $\ge 1.000$ tin tuyển dụng mẫu phục vụ test phân trang và bộ lọc).
+- [x] Viết script SQL khởi tạo trong `database/schema.sql` kèm đầy đủ PK/FK, ràng buộc lương bắt buộc (`salary_min <= salary_max`), trạng thái mặc định `PENDING`, và index tìm kiếm trên `jobs` để đảm bảo NFR-01 (< 3s với 1.000 bản ghi).
+- [x] Xây dựng bộ dữ liệu mẫu trong `database/seeds/*` và phối hợp đồng bộ với `backend/src/seeders/*` (tài khoản `ADMIN` mặc định + $\ge 1.000$ tin tuyển dụng mẫu phục vụ test phân trang và bộ lọc).
 - [ ] Review và phê duyệt toàn bộ PR có chỉnh sửa schema, model Sequelize hoặc data contract từ các thành viên khác trước khi merge vào `main`.
 
 ### 2. Backend ORM Integration, Validation & Query Sync (Nhi — BE Lead)
