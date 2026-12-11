@@ -3,6 +3,9 @@ const cors = require('cors');
 const { sendSuccess } = require('./utils/apiResponse');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
+const path = require('path');
+const { BASE_UPLOAD_DIR } = require('./config/storage.config');
+
 const app = express();
 
 // Global middlewares
@@ -14,6 +17,7 @@ app.use(
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.resolve(BASE_UPLOAD_DIR)));
 
 // Safe route mounter: prevents server crash while teammate skeleton files are still empty
 const mountRoute = (basePath, modulePath) => {
