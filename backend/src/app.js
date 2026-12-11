@@ -1,9 +1,11 @@
 ﻿const express = require('express');
 const cors = require('cors');
+const authRoutes = require('./routes/auth.route');
 const { sendSuccess } = require('./utils/apiResponse');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
+
 
 // Global middlewares
 app.use(
@@ -13,6 +15,7 @@ app.use(
   })
 );
 app.use(express.json());
+app.use('/api/auth', authRoutes);
 app.use(express.urlencoded({ extended: true }));
 
 // Safe route mounter: prevents server crash while teammate skeleton files are still empty
@@ -45,5 +48,6 @@ mountRoute('/api/admin', './routes/admin.route');
 // Error handling middlewares (must be placed last)
 app.use(notFoundHandler);
 app.use(errorHandler);
+
 
 module.exports = app;
