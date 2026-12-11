@@ -18,13 +18,25 @@ function readStoredUser() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser);
 
-  const persist = useCallback(({ token, user: u }) => {
-    if (!token || !u?.role) throw {message:"Máy chủ chưa trả về phiên đăng nhập hợp lệ"};
-    u = {...u, role:u.role.toLowerCase(), fullName:u.fullName ?? u.full_name};
+  const persist = useCallback((raw) => {
+    const payload = raw?.data?.data || raw?.data || raw;
+    const token = payload?.accessToken || payload?.token;
+    const u = payload?.user;
+
+    if (!token || !u?.role) {
+      throw { message: "Máy chủ chưa trả về phiên đăng nhập hợp lệ" };
+    }
+
+    const normalizedUser = {
+      ...u,
+      role: u.role.toLowerCase(),
+      fullName: u.fullName ?? u.full_name,
+    };
+
     localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(u));
-    setUser(u);
-    return u;
+    localStorage.setItem(USER_KEY, JSON.stringify(normalizedUser));
+    setUser(normalizedUser);
+    return normalizedUser;
   }, []);
 
   const login = useCallback(async (credentials) => persist(await authApi.login(credentials)), [persist]);
