@@ -38,4 +38,8 @@ router.put(
   candidateController.updateProfile
 );
 
+router.get('/saved-jobs', authenticate, authorizeRoles('CANDIDATE'), candidateController.getSavedJobs);
+router.post('/saved-jobs/:jobId', authenticate, authorizeRoles('CANDIDATE'), candidateController.saveJob);
+router.delete('/saved-jobs/:jobId', authenticate, authorizeRoles('CANDIDATE'), candidateController.unsaveJob);
+
 module.exports = router;

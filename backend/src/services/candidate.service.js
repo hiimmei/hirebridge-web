@@ -6,6 +6,48 @@
 
 const ApiError = require('../utils/apiError');
 
+// 1. Lấy danh sách việc làm đã lưu của Candidate
+const getSavedJobs = async (userId) => {
+  const savedList = await SavedJob.findAll({
+    where: { user_id: userId },
+    include: [
+      {
+        model: Job, // Lưu ý: thêm `as: 'job'` nếu models/index.js có khai báo alias
+        where: { status: 'APPROVED' },
+        include: [{ model: Company }], // thêm `as: 'company'` nếu có alias
+      },
+    ],
+    order: [['created_at', 'DESC']],
+  });
+  return savedList;
+};
+
+// 2. Lưu một tin tuyển dụng
+const saveJob = async (userId, jobId) => {
+  const job = await Job.findOne({ where: { id: jobId, status: 'APPROVED' } });
+  if (!job) {
+    throw new ApiError(404, 'Không tìm thấy tin tuyển dụng hợp lệ');
+  }
+
+  const [savedItem, created] = await SavedJob.findOrCreate({
+    where: { user_id: userId, job_id: Number(jobId) },
+    defaults: { user_id: userId, job_id: Number(jobId) },
+  });
+
+  return { savedItem, created };
+};
+
+// 3. Bỏ lưu tin tuyển dụng
+const unsaveJob = async (userId, jobId) => {
+  const deleted = await SavedJob.destroy({
+    where: { user_id: userId, job_id: Number(jobId) },
+  });
+  if (!deleted) {
+    throw new ApiError(404, 'Tin tuyển dụng chưa có trong danh sách đã lưu');
+  }
+  return true;
+};
+
 /**
  * Retrieve a candidate's profile by user ID.
  */
@@ -179,7 +221,7 @@ const validatePreferences = (preferences) => {
     preferences.expected_salary_min !== undefined &&
     preferences.expected_salary_max !== undefined &&
     preferences.expected_salary_min >
-      preferences.expected_salary_max
+    preferences.expected_salary_max
   ) {
     throw new ApiError(
       400,

@@ -281,6 +281,33 @@ const updateProfile = async (req, res, next) => {
         data
       );
 
+    const getSavedJobs = async (req, res, next) => {
+      try {
+        const data = await candidateService.getSavedJobs(req.user.id);
+        return res.status(200).json({ success: true, message: 'Fetched saved jobs', data });
+      } catch (error) {
+        next(error);
+      }
+    };
+
+    const saveJob = async (req, res, next) => {
+      try {
+        const data = await candidateService.saveJob(req.user.id, req.params.jobId);
+        return res.status(201).json({ success: true, message: 'Job saved successfully', data });
+      } catch (error) {
+        next(error);
+      }
+    };
+
+    const unsaveJob = async (req, res, next) => {
+      try {
+        await candidateService.unsaveJob(req.user.id, req.params.jobId);
+        return res.status(200).json({ success: true, message: 'Job removed from saved list' });
+      } catch (error) {
+        next(error);
+      }
+    };
+
     // 4. Handle missing candidate.
     if (!profile) {
       throw new ApiError(
