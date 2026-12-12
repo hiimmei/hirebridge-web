@@ -11,10 +11,7 @@ router.patch('/jobs/:id/status', moderationController.updateJobModerationStatus)
 router.post('/hide', moderationController.hideViolationTier1);
 
 module.exports = router;
-```[cite: 15, 16]
 
-#### B. `backend/src/controllers/moderation.controller.js`
-```javascript
 const moderationService = require('../services/moderation.service');
 const { sendSuccess } = require('../utils/apiResponse');
 
@@ -54,12 +51,7 @@ module.exports = {
   updateJobModerationStatus,
   hideViolationTier1,
 };
-```[cite: 15, 16]
 
-#### C. `backend/src/services/moderation.service.js`
-*(Kiểm tra lại tên model và cột trạng thái trong `src/models/` của bạn trước khi chạy — ví dụ `Job`, `Company`, `DeletionQueue`)*[cite: 15, 16].
-
-```javascript
 const { Job, Company, DeletionQueue } = require('../models');
 const ApiError = require('../utils/apiError');
 
@@ -170,15 +162,7 @@ module.exports = {
   moderateJob,
   hideToTier1Queue,
 };
-```[cite: 15, 16]
 
----
-
-### 3. Giao diện Consultant (`frontend/src/features/consultant/`)
-
-Mở thư mục **`frontend/src/features/consultant/`** để xem các file trang/component hiện có (tương tự cấu trúc `features/admin/pages/`), và khi nhận dữ liệu từ API hàng đợi kiểm duyệt, luôn dùng guard an toàn cho mảng `jobs` và `companies` để tránh lỗi `Cannot read properties of undefined (reading 'jobs')`:
-
-```javascript
 const rawData = res?.data?.data ?? res?.data ?? {};
 const jobs = Array.isArray(rawData?.pending?.jobs)
   ? rawData.pending.jobs
