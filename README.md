@@ -13,26 +13,26 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Sequelize](https://img.shields.io/badge/Sequelize-6-52B0E7?logo=sequelize&logoColor=white)
 ![JWT](https://img.shields.io/badge/Authentication-JWT-black)
-![Status](https://img.shields.io/badge/Status-In_Development-yellow)
+![Status](https://img.shields.io/badge/Status-Phase_1_Completed-brightgreen)
 
 ---
 
 ## Table of Contents
 
-- [Project Overview](#1-project-overview)
-- [System Actors](#2-system-actors)
-- [Development Status](#3-development-status)
-- [Technology Stack](#4-technology-stack)
-- [System Architecture](#5-system-architecture)
-- [Repository Structure](#6-repository-structure)
-- [Getting Started](#7-getting-started)
-- [API Documentation](#8-api-documentation)
-- [Database Design](#9-database-design)
-- [Testing](#10-testing)
-- [Development Roadmap](#11-development-roadmap)
-- [Team and Responsibilities](#12-team-and-responsibilities)
-- [Git Workflow](#13-git-workflow)
-- [Project Documentation](#14-project-documentation)
+- [1. Project Overview](#1-project-overview)
+- [2. System Actors](#2-system-actors)
+- [3. Development Status](#3-development-status)
+- [4. Technology Stack](#4-technology-stack)
+- [5. System Architecture](#5-system-architecture)
+- [6. Repository Structure](#6-repository-structure)
+- [7. Getting Started](#7-getting-started)
+- [8. API Documentation](#8-api-documentation)
+- [9. Database Design](#9-database-design)
+- [10. Testing](#10-testing)
+- [11. Development Roadmap](#11-development-roadmap)
+- [12. Team and Responsibilities](#12-team-and-responsibilities)
+- [13. Git Workflow](#13-git-workflow)
+- [14. Project Documentation](#14-project-documentation)
 
 ---
 
@@ -65,11 +65,11 @@ Unlike traditional professional networking platforms, HireBridge focuses on recr
 The project is developed in two major phases:
 
 - **Phase 1 — Structure:** Establish the core application architecture, database foundation, authentication, and essential recruitment workflows.
-- **Phase 2 — Extend:** Expand recruitment functionality, advanced filtering, profile management, moderation, and additional business rules.
+- **Phase 2 — Extend:** Expand recruitment functionality, advanced filtering, profile management, file uploads, moderation, automated jobs, and additional business rules.
 
 > **Current Development Status**
 >
-> The core Home and Candidate backend APIs have been implemented. Home and Candidate frontend features are available for demonstration in Mock Mode. Real API integration, several Phase 2 backend features, and complete system testing remain in progress.
+> **Phase 1 — Structure** is complete across the Database (7-table schema, ER diagram, 1,000-job seeder) and Backend modules (`auth`, `admin`, `home`, `candidate`, `employer`, `moderation`), with the end-to-end job approval flow verified via Postman (`Employer creates PENDING job -> Consultant approves -> Public Home displays job`). Frontend Phase 1 workflows are available in Mock Mode while full Real API integration and Phase 2 extensions are in progress.
 
 ---
 
@@ -88,8 +88,6 @@ HireBridge uses Role-Based Access Control (RBAC) to manage access to system reso
 
 The System actor represents automated background processes and is not an authenticated user role.
 
-These responsibilities describe the intended system scope. Some workflows remain under development.
-
 ---
 
 ## 3. Development Status
@@ -98,73 +96,44 @@ These responsibilities describe the intended system scope. Some workflows remain
 
 | Module | Feature | Status |
 | --- | --- | --- |
-| Database | Core database schema | Implemented |
-| Database | Sequelize models and associations | Implemented |
-| Database | Initial SQL migration | Implemented |
-| Database | Entity Relationship Diagram | Implemented |
-| Database | Large-scale job seeding | Pending verification |
-| Authentication | JWT middleware | Implemented |
-| Authorization | Role-Based Access Control | Implemented |
-| Authentication | Login and registration integration | Pending |
-| Home Backend | Approved job listing | Implemented |
-| Home Backend | Pagination | Implemented |
-| Home Backend | Job detail API | Implemented |
-| Home Backend | Company detail API | Implemented |
-| Candidate Backend | Profile retrieval API | Implemented |
-| Candidate Backend | Profile update API | Implemented |
-| Candidate Backend | Request validation | Implemented |
-| Candidate Backend | Protected routes | Implemented |
-| Home Frontend | Home page | Available in Mock Mode |
-| Home Frontend | Job listing and pagination | Available in Mock Mode |
-| Home Frontend | Job detail page | Available in Mock Mode |
-| Home Frontend | Company detail page | Available in Mock Mode |
-| Candidate Frontend | Candidate dashboard | Available in Mock Mode |
-| Candidate Frontend | Personal information management | Available in Mock Mode |
-| Candidate Frontend | Education, skills, and experience | Available in Mock Mode |
-| Candidate Frontend | Career preferences | Available in Mock Mode |
+| Database | Core 7-table schema (`database/schema.sql`) | Verified |
+| Database | Sequelize models and associations | Verified |
+| Database | Entity Relationship Diagram (`database/ER-diagram.png`, `docs/ERD.md`) | Verified |
+| Database | Large-scale job seeding (`database/seed-data.sql` & `npm run seed`) | Verified |
+| Authentication | JWT middleware, register, login, and `/auth/me` | Implemented |
+| Authorization | Role-Based Access Control (`authorizeRoles`) | Verified |
+| Home Backend | Approved job listing, pagination, job & company detail APIs | Verified |
+| Candidate Backend | Profile retrieval, update, validation, and protected routes | Verified |
+| Employer Backend | Company profile (`GET/PUT`) & job posting (`POST/GET`) | Verified (E2E) |
+| Moderation Backend | Pending queue (`GET`) & job moderation (`PATCH`) | Verified (E2E) |
+| Admin Backend | Consultant provisioning, user listing, and status/role updates | Implemented |
+| Home Frontend | Home page, job listing, pagination, job & company details | Available in Mock Mode |
+| Candidate Frontend | Candidate dashboard, personal info, education, skills, preferences | Available in Mock Mode |
+| Employer & Consultant Frontend | Company profile, job form, employer jobs, approval queue | Available in Mock Mode |
 | Frontend | API clients and response adapters | Implemented |
-| Frontend | Real API integration testing | Pending |
-| Employer | Company and job management | In development |
-| Consultant | Verification and moderation | In development |
-| Administrator | Administrative workflows | In development |
+| Frontend | Full Real API integration testing | In progress |
 
 ### Phase 2 — Extend
 
 | Feature | Frontend Status | Backend Status |
 | --- | --- | --- |
-| Keyword search | Mock Mode | Pending |
-| Location filtering | Mock Mode | Pending |
-| Salary filtering | Mock Mode | Pending |
-| Job level filtering | Mock Mode | Pending |
-| Skills filtering | Mock Mode | Pending |
-| Work type filtering | Mock Mode | Pending |
-| Industry filtering | Mock Mode | Pending |
-| Education management | Mock Mode | Phase 1 profile update available |
-| Experience management | Mock Mode | Phase 1 profile update available |
-| Project portfolio | Mock Mode | Pending |
-| GitHub and demo links | Mock Mode | Pending |
-| Profile visibility | Mock Mode | Pending |
-| Save and unsave jobs | Mock Mode | Pending |
-| Saved jobs page | Mock Mode | Pending |
-| Profile completeness | Frontend estimate | Contract pending |
-| CV PDF upload | Pending | Pending |
-| Avatar upload | Pending | Pending |
-| Skill assessment | Planned / Scaffolded | Pending verification |
-| Job matching | Planned / Scaffolded | Pending verification |
-| Job applications | Planned / Scaffolded | Pending verification |
-| Notifications | Planned / Scaffolded | Pending verification |
-| Dispute management | In development | Pending verification |
-| Automated moderation | In development | Pending verification |
+| Advanced search & multi-criteria filtering | Mock Mode | Pending |
+| Company verification submission & 6-month renewal | Mock Mode | Pending |
+| Edit & close job postings | Mock Mode | Pending |
+| Consultant company verification & Tier-1 soft hide (`DeletionQueue`) | Mock Mode | Pending |
+| Dispute management (`Dispute` workflow) | Scaffolded | Pending |
+| Admin final company approval & Tier-2 deletion queue | Scaffolded | Pending |
+| Automated moderation (`spamFilter.job.js`, `tier2Cleanup.job.js`) | N/A | Pending |
+| File uploads (Company logo, Candidate CV PDF & avatar) | Pending | Pending |
+| Project portfolio, profile visibility & saved jobs | Mock Mode | Pending |
+| Skill assessment, job matching, applications & notifications | Scaffolded | Pending |
 
 ### Status Definitions
 
+- **Verified:** Implemented and confirmed through database, unit, integration, or end-to-end API testing.
 - **Implemented:** Source code for the feature has been developed.
-- **Mock Mode:** The frontend workflow operates using local demonstration data.
-- **Pending:** Implementation or integration has not been completed.
-- **Pending verification:** Completion has not been confirmed through testing.
-- **Scaffolded:** The initial project structure exists, but the complete workflow is not available.
-
-Implementation status does not necessarily indicate that a feature has passed end-to-end testing.
+- **Mock Mode:** The frontend workflow operates using local demonstration data (`localStorage`).
+- **Pending / Scaffolded:** Placeholder structure exists; full implementation is scheduled for Phase 2.
 
 ---
 
@@ -204,15 +173,15 @@ Implementation status does not necessarily indicate that a feature has passed en
 | Technology | Purpose |
 | --- | --- |
 | MySQL 8.x | Relational database management |
-| SQL | Schema migrations and seed data |
+| SQL | Schema definition (`schema.sql`) and sample data (`seed-data.sql`) |
 | Sequelize ORM | Database models and relationships |
-| MySQL Workbench | Database administration and development |
+| MySQL Workbench | Database administration and ERD generation |
 
 ### Development Tools
 
 - Visual Studio Code
 - Git and GitHub
-- Postman
+- Postman / Thunder Client
 - Node.js Test Runner
 - MySQL Workbench
 - OpenAPI / Swagger specification
@@ -279,14 +248,10 @@ MySQL Database
 
 ### Runtime Modes
 
-HireBridge supports two frontend runtime modes.
-
 | Mode | Description |
 | --- | --- |
 | Mock Mode | Uses local demonstration data without requiring the backend or MySQL. |
 | Real API Mode | Communicates with the Express backend and MySQL database. |
-
-Mock Mode is intended for development, UI testing, and demonstrations. It is not a production authentication or data persistence mechanism.
 
 ---
 
@@ -357,6 +322,7 @@ hirebridge-web/
 ├── report/
 ├── slides/
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -368,34 +334,26 @@ hirebridge-web/
 
 Before running the project, install the following software:
 
-- Node.js 22 LTS or a compatible supported version
+- Node.js 22 LTS (or Node.js 18+)
 - npm
 - Git
-- MySQL 8.x for Real API Mode
+- MySQL 8.x (`>= 8.0.16` recommended for enforced `CHECK` constraints)
 - MySQL Workbench (optional)
-- Postman (optional)
-
-MySQL 8.0.16 or later is recommended for enforced CHECK constraints.
+- Postman / Thunder Client (optional)
 
 ### 7.2. Clone the Repository
 
 ```bash
 git clone https://github.com/hiimmei/hirebridge-web.git
-
 cd hirebridge-web
 ```
 
-Use the appropriate feature branch if required changes have not yet been merged into `main`.
-
 ### 7.3. Run Frontend in Mock Mode
 
-Mock Mode is recommended for frontend development and UI demonstrations.
-
-Navigate to the frontend directory:
+Mock Mode is recommended for quick frontend UI demonstrations without MySQL or the backend running:
 
 ```bash
 cd frontend
-
 npm install
 ```
 
@@ -418,28 +376,29 @@ Start the frontend development server:
 npm run dev
 ```
 
-Open the application:
+Open the application at `http://localhost:5173`.
 
-http://localhost:5173
+### 7.4. Test Accounts
 
-The backend and MySQL are not required when running in Mock Mode.
-
-### 7.4. Demo Accounts
-
-The following accounts are available for frontend demonstrations in Mock Mode.
+#### Real API Mode Accounts (Seeded in MySQL)
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Candidate | candidate@test.com | 123456 |
-| Employer | employer@test.com | 123456 |
-| Consultant | consultant@test.com | 123456 |
-| Administrator | admin@test.com | 123456 |
+| Administrator | `admin@hirebridge.vn` | `HireBridge@2026` |
+| Consultant | `consultant@hirebridge.vn` | `HireBridge@2026` |
+| Employer | `employer@hirebridge.vn` | `HireBridge@2026` |
+| Candidate | `candidate@hirebridge.vn` | `HireBridge@2026` |
 
-These accounts are demonstration identities only and are not production database accounts.
+#### Frontend Mock Mode Accounts (`VITE_USE_MOCK=true`)
 
-Some role-specific pages remain under development.
+| Role | Email | Password |
+| --- | --- | --- |
+| Candidate | `candidate@test.com` | `123456` |
+| Employer | `employer@test.com` | `123456` |
+| Consultant | `consultant@test.com` | `123456` |
+| Administrator | `admin@test.com` | `123456` |
 
-Mock data is stored in browser localStorage. To reset the mock database, remove the `hb_mock_db_v1` localStorage key.
+Mock data is stored in browser `localStorage`. To reset the mock database, remove the `hb_mock_db_v1` key.
 
 ### 7.5. Database Setup
 
@@ -448,13 +407,22 @@ From the repository root, initialize the database schema (`hirebridge_db` and al
 ```bash
 mysql -u root -p < database/schema.sql
 ```
+
 Next, populate the sample dataset (seeded role accounts, 10 sample companies, and 1,000 realistic jobs):
 
 ```bash
 mysql -u root -p hirebridge_db < database/seed-data.sql
 ```
-Alternatively, open and execute database/schema.sql followed by database/seed-data.sql sequentially in MySQL Workbench, or run the idempotent Node.js seeders from backend/
-Do not execute unreviewed schema scripts against production data.
+
+Alternatively, open and execute `database/schema.sql` followed by `database/seed-data.sql` sequentially in MySQL Workbench, or run the idempotent Node.js seeders from `backend/`:
+
+```bash
+cd backend
+node src/seeders/admin.seeder.js
+npm run seed
+```
+
+> Do not execute unreviewed schema scripts against production data.
 
 ### 7.6. Backend Setup
 
@@ -462,7 +430,6 @@ From the repository root:
 
 ```bash
 cd backend
-
 npm install
 ```
 
@@ -498,50 +465,30 @@ Start the backend server:
 npm run dev
 ```
 
-Backend URL:
-
-http://localhost:5000
-
-Health check:
-
-http://localhost:5000/api/health
-
-Public job listing API:
-
-http://localhost:5000/api/home/jobs
+- Backend URL: `http://localhost:5000`
+- Health check: `http://localhost:5000/api/health`
+- Public job listing API: `http://localhost:5000/api/home/jobs`
 
 ### 7.7. Run Frontend in Real API Mode
 
-Ensure that MySQL and the backend server are running.
-
-Update `frontend/.env`:
+Ensure that MySQL and the backend server are running, then update `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 VITE_USE_MOCK=false
 ```
 
-Restart the frontend development server:
-
-```bash
-npm run dev
-```
-
-The frontend will communicate with the backend REST API instead of using mock data.
-
-> Real API integration is currently in progress. Authentication, advanced filtering, portfolio management, saved jobs, and file uploads may require additional backend implementation.
-
-Public job listings require approved job records in the database. An empty database may return an empty job list.
+Restart the frontend development server (`npm run dev`).
 
 ### 7.8. Development Services
 
 | Service | URL |
 | --- | --- |
-| Frontend | http://localhost:5173 |
-| Backend | http://localhost:5000 |
-| REST API | http://localhost:5000/api |
-| Health Check | http://localhost:5000/api/health |
-| MySQL | localhost:3306 |
+| Frontend | `http://localhost:5173` |
+| Backend | `http://localhost:5000` |
+| REST API | `http://localhost:5000/api` |
+| Health Check | `http://localhost:5000/api/health` |
+| MySQL | `localhost:3306` |
 
 ---
 
@@ -553,36 +500,38 @@ Public job listings require approved job records in the database. An empty datab
 http://localhost:5000/api
 ```
 
-### Implemented Core Endpoints
+### Implemented Phase 1 Endpoints
 
-| Method | Endpoint | Access |
-| --- | --- | --- |
-| GET | `/health` | Public |
-| GET | `/home/jobs` | Public |
-| GET | `/home/jobs/:id` | Public |
-| GET | `/home/companies/:id` | Public |
-| GET | `/candidate/profile` | Candidate |
-| PUT | `/candidate/profile` | Candidate |
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Public | Server health check |
+| `POST` | `/auth/register` | Public | Register `CANDIDATE` or `EMPLOYER` account |
+| `POST` | `/auth/login` | Public | Login for all roles (returns JWT + user) |
+| `GET` | `/auth/me` | Authenticated | Get current authenticated user profile |
+| `GET` | `/home/jobs` | Public | Paginated list of `APPROVED` jobs |
+| `GET` | `/home/jobs/:id` | Public | Public job detail with company info |
+| `GET` | `/home/companies/:id` | Public | Public company detail |
+| `GET` | `/candidate/profile` | `CANDIDATE` | Retrieve candidate profile |
+| `PUT` | `/candidate/profile` | `CANDIDATE` | Create or update candidate profile |
+| `GET` | `/employer/company` | `EMPLOYER` | Retrieve employer's own company profile |
+| `PUT` | `/employer/company` | `EMPLOYER` | Create or update company profile (basic text) |
+| `POST` | `/employer/jobs` | `EMPLOYER` | Create job posting (mandatory salary, default `PENDING`) |
+| `GET` | `/employer/jobs` | `EMPLOYER` | List employer's own jobs (paginated, optional status filter) |
+| `GET` | `/moderation/pending` | `CONSULTANT` | List pending companies and jobs for moderation |
+| `PATCH` | `/moderation/jobs/:id/status` | `CONSULTANT` | Update job status (`APPROVED`, `REJECTED`, `HIDDEN_TIER1`) |
+| `POST` | `/admin/consultants` | `ADMIN` | Provision a new `CONSULTANT` account |
+| `GET` | `/admin/users` | `ADMIN` | Paginated user list with optional role filter |
+| `PATCH` | `/admin/users/:id` | `ADMIN` | Lock/unlock user account or update role |
 
-### Pagination
+### Authentication & Response Envelope
 
-Example request:
-
-```http
-GET /api/home/jobs?page=1&pageSize=10
-```
-
-The public job listing returns approved jobs with pagination metadata.
-
-### Authentication
-
-Protected endpoints require a valid JWT in the Authorization header:
+Protected endpoints require a Bearer token in the `Authorization` header:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-### Success Response
+**Success Response (`200` / `201`):**
 
 ```json
 {
@@ -592,7 +541,7 @@ Authorization: Bearer <token>
 }
 ```
 
-### Error Response
+**Error Response (`400` / `401` / `403` / `404` / `409` / `500`):**
 
 ```json
 {
@@ -639,7 +588,7 @@ For more information, refer to:
 
 ## 9. Database Design
 
-HireBridge uses MySQL as its relational database and Sequelize as its Object-Relational Mapping layer.
+HireBridge uses MySQL 8.x as its relational database and Sequelize 6 as its ORM layer.
 
 ### Core Database Tables
 
@@ -647,11 +596,11 @@ HireBridge uses MySQL as its relational database and Sequelize as its Object-Rel
 | --- | --- |
 | `users` | User accounts, credentials, roles, and account status |
 | `candidate_profiles` | Candidate personal and professional information |
-| `companies` | Employer company profiles and verification information |
-| `jobs` | Job postings, salaries, requirements, and moderation status |
-| `saved_jobs` | Candidate-to-job bookmarks |
+| `companies` | Employer company profiles and verification status |
+| `jobs` | Job postings, mandatory salary ranges, requirements, and moderation status |
+| `saved_jobs` | Candidate-to-job bookmarks (many-to-many junction table) |
 | `disputes` | User disputes and resolution tracking |
-| `deletion_queues` | Moderation and deletion tracking |
+| `deletion_queues` | Two-tier soft deletion and 14-day review tracking |
 
 ### Database Relationships
 
@@ -666,138 +615,37 @@ erDiagram
     USERS o|--o{ DELETION_QUEUES : initiates
 ```
 
-### User Roles
+### Frozen Enumerations
 
-```text
-CANDIDATE
-EMPLOYER
-CONSULTANT
-ADMIN
-```
+- **User Roles:** `CANDIDATE`, `EMPLOYER`, `CONSULTANT`, `ADMIN`
+- **Job Status:** `PENDING`, `APPROVED`, `REJECTED`, `CLOSED`, `HIDDEN_TIER1`
+- **Company Verification Status:** `PENDING`, `VERIFIED_BY_CONSULTANT`, `APPROVED`, `REJECTED`, `HIDDEN_TIER1`
+- **Dispute Status:** `OPEN`, `IN_PROGRESS`, `ESCALATED`, `RESOLVED`
+- **Deletion Queue Status:** `PENDING_REVIEW`, `RESTORED`, `HARD_DELETED`, `AUTO_HARD_DELETED`
 
-### Job Status
+For the complete database schema and visual ER diagram, refer to:
 
-```text
-PENDING
-APPROVED
-REJECTED
-CLOSED
-HIDDEN_TIER1
-```
+- [Database Schema SQL](database/schema.sql)
+- [Sample Seed Data SQL](database/seed-data.sql)
+- [Visual ER Diagram](database/ER-diagram.png)
+- [Entity Relationship Diagram Specification](docs/ERD.md)
+- [Database Documentation](database/README.md)
 
-### Company Verification Status
-
-```text
-PENDING
-VERIFIED_BY_CONSULTANT
-APPROVED
-REJECTED
-HIDDEN_TIER1
-```
-
-### Dispute Status
-
-```text
-OPEN
-IN_PROGRESS
-ESCALATED
-RESOLVED
-```
-
-### Deletion Queue Status
-
-```text
-PENDING_REVIEW
-RESTORED
-HARD_DELETED
-AUTO_HARD_DELETED
-```
-
-### Database Conventions
-
-- Plural snake_case table names.
-- Snake_case column names.
-- Unsigned auto-increment primary keys.
-- Foreign key constraints.
-- Unique constraints where required.
-- Created and updated timestamps.
-- UTF-8 character encoding using utf8mb4.
-- Mandatory minimum and maximum salary values.
-- Salary validation ensuring `salary_min <= salary_max`.
-- Indexes supporting common database queries.
-
-For the complete database schema and relationships, refer to:
-
-  - [Database Schema SQL](database/schema.sql)
-  - [Sample Seed Data SQL](database/seed-data.sql)
-  - [Visual ER Diagram](database/ER-diagram.png)
-  - [Entity Relationship Diagram Specification](docs/ERD.md)
-  - [Database Documentation](database/README.md)
 ---
 
 ## 10. Testing
 
-### Frontend Production Build
-
-From the repository root:
+### Frontend Production Build & Unit Tests
 
 ```bash
 cd frontend
-
 npm run build
-```
-
-The production build output is generated in:
-
-```text
-frontend/dist/
-```
-
-### Frontend Unit Tests
-
-```bash
-cd frontend
-
 node --test tests/home-adapter.test.js
 ```
 
-### Latest Confirmed Frontend Results
-
-**Testing date: December 9, 2026**
-
-| Test | Result |
-| --- | --- |
-| Frontend development server | Passed |
-| Production build | Passed |
-| API response normalization | Passed |
-| Missing skills and company handling | Passed |
-| Approved company verification mapping | Passed |
-| Home page rendering | Passed |
-| Job listing rendering | Passed |
-| Candidate profile rendering | Passed |
-| Home and Job Listing mock functional checklist | Completed |
-| Complete Candidate functional testing | Pending |
-| Saved Jobs functional testing | Pending |
-| Responsive testing | Pending |
-| Real API integration | Pending |
-
-### Frontend Unit Test Summary
-
-```text
-Tests:   3
-Passed:  3
-Failed:  0
-Skipped: 0
-```
-
-### Production Build Summary
-
-```text
-Vite:                5.4.21
-Modules transformed: 1765
-Build time:           1.19 seconds
-Result:               Successful
-```
+**Latest Confirmed Frontend Results (December 9, 2026):**
+- Production build (`Vite 5.4.21`): **Passed** (`1765 modules transformed` in `1.19s`)
+- Adapter unit tests (`home-adapter.test.js`): **3/3 Passed**
 
 ### Backend Integration Tests
 
@@ -807,25 +655,45 @@ With the local backend server running:
 cd backend
 
 node --test tests/candidate-profile.test.js
+node --test tests/home-job-detail.test.js
 ```
 
-Candidate integration tests cover authentication, authorization, profile retrieval, profile updates, validation, and protection against unauthorized field changes.
+End-to-end verification of `employer.*` and `moderation.*` has also been confirmed via Postman against MySQL (`hirebridge_db`):
+- Employer updates company profile (`verify_status` protected against client spoofing) and posts a new job (`201 Created`, default `PENDING`).
+- Consultant approves the pending job (`200 OK`, `APPROVED`).
+- Public Home (`GET /api/home/jobs/:id`) immediately serves the newly approved job (`200 OK`).
 
-These tests require dedicated local test fixtures, matching JWT configuration, and the implemented Candidate routes.
+### Database Verification
 
-Run integration tests against development or test databases only.
+After executing `database/schema.sql` and `database/seed-data.sql` (or running the Node.js seeders), verify table creation, seeded record counts, constraints, and indexes in MySQL:
+
+```sql
+USE hirebridge_db;
+
+-- 1. Verify all 7 Phase 1 tables exist
+SHOW TABLES;
+
+-- 2. Verify seeded sample data (accounts, 10 companies, 1,000 jobs)
+SELECT role, COUNT(*) AS total_users FROM users GROUP BY role;
+SELECT COUNT(*) AS total_companies FROM companies;
+SELECT status, COUNT(*) AS total_jobs FROM jobs GROUP BY status;
+
+-- 3. Verify indexes supporting job listing and filtering performance
+SHOW INDEX FROM jobs;
+```
+
+**Expected Verification Results:**
+
+- All 7 tables (`users`, `candidate_profiles`, `companies`, `jobs`, `saved_jobs`, `disputes`, `deletion_queues`) are created with `utf8mb4` encoding and enforced foreign keys.
+- `jobs` contains at least 1,000 realistic records distributed across statuses (`APPROVED`, `PENDING`, `REJECTED`, `CLOSED`).
+- **Constraint check:** Attempting to insert a job where `salary_min > salary_max` is rejected by MySQL `CHECK` constraints (`MySQL >= 8.0.16`) as well as backend service validation.
+- **Seeder idempotency check:** Running `node src/seeders/admin.seeder.js` and `npm run seed` consecutively from `backend/` completes without duplicate-key errors or duplicated records.
 
 ### Performance Requirements
 
-The system targets:
-
-- Efficient database queries.
-- Paginated job listings.
-- Support for at least 1,000 seeded job records.
-- Target response time below 3 seconds for the relevant job listing workflow.
-- Responsive user interfaces.
-
-Large-dataset performance testing remains pending.
+- Paginated job listings backed by composite MySQL indexes on `jobs`.
+- Verified dataset of 1,000+ realistic seeded job records.
+- Target response time below 3 seconds (`NFR-01`) for paginated public job listing queries.
 
 ---
 
@@ -834,13 +702,11 @@ Large-dataset performance testing remains pending.
 ### Phase 1 — Structure
 
 #### Database Foundation
-
-- [x] Core database models
-- [x] Database relationships
-- [x] Initial SQL migration
-- [x] Entity Relationship Diagram
-- [x] Clean database migration verification
-- [x] Large-scale job seeding verification
+- [x] Core database models and relationships
+- [x] Initial SQL schema (`database/schema.sql`)
+- [x] Visual Entity Relationship Diagram (`database/ER-diagram.png` & `docs/ERD.md`)
+- [x] Clean database schema verification
+- [x] Large-scale job seeding verification (`database/seed-data.sql` & `npm run seed`)
 
 #### Backend Foundation
 
@@ -1068,12 +934,9 @@ The application is not yet considered production-ready.
 
 ## Academic Information
 
-**Course:** Web Application Development
-
-**Project:** HireBridge — Recruitment Management Platform
-
-**Institution:** International University — Vietnam National University, Ho Chi Minh City
-
+**Course:** Web Application Development (`IT093IU`)  
+**Project:** HireBridge — Recruitment Management Platform  
+**Institution:** International University — Vietnam National University, Ho Chi Minh City  
 **Project Type:** Final Course Project
 
 ---
@@ -1085,7 +948,5 @@ The application is not yet considered production-ready.
 **Bridging Talent and Opportunity**
 
 Built for students, fresh graduates, and the next generation of professionals.
-
-Web Application Development — Final Project
 
 </div>
