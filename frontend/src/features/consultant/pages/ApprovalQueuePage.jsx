@@ -18,6 +18,12 @@ const reasonSchema = z.object({
   reason: z.string().trim().min(10, 'Lý do tối thiểu 10 ký tự'),
 });
 
+function toArray(val) {
+  if (Array.isArray(val)) return val;
+  if (val && typeof val === 'object' && Array.isArray(val.items)) return val.items;
+  return null;
+}
+
 function extractPendingLists(raw) {
   const unwrapped = raw?.data?.data ?? raw?.data ?? raw ?? {};
   const source =
@@ -25,17 +31,9 @@ function extractPendingLists(raw) {
       ? unwrapped.pending
       : unwrapped;
 
-  const jobs = Array.isArray(source?.jobs)
-    ? source.jobs
-    : Array.isArray(unwrapped?.jobs)
-    ? unwrapped.jobs
-    : [];
-
-  const companies = Array.isArray(source?.companies)
-    ? source.companies
-    : Array.isArray(unwrapped?.companies)
-    ? unwrapped.companies
-    : [];
+  const jobs = toArray(source?.jobs) ?? toArray(unwrapped?.jobs) ?? [];
+  const companies =
+    toArray(source?.companies) ?? toArray(unwrapped?.companies) ?? [];
 
   return { jobs, companies };
 }
