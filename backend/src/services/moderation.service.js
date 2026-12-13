@@ -1,5 +1,7 @@
-﻿const { Company, Job, User } = require('../models');
+﻿const db = require('../models');
 const ApiError = require('../utils/apiError');
+
+const { Company, Job, User, DeletionQueue } = db;
 
 const ALLOWED_JOB_MODERATION_STATUSES = [
   'APPROVED',
@@ -38,13 +40,15 @@ const getPendingQueue = async (query = {}) => {
   if (rawType === 'all' || rawType === 'companies') {
     const { count, rows } = await Company.findAndCountAll({
       where: { verify_status: 'PENDING' },
-      include: [
-        {
-          model: User,
-          as: 'owner',
-          attributes: ['id', 'email', 'full_name'],
-        },
-      ],
+      include: User
+        ? [
+            {
+              model: User,
+              as: 'owner',
+              attributes: ['id', 'email', 'full_name'],
+            },
+          ]
+        : [],
       order: [
         ['created_at', 'DESC'],
         ['id', 'DESC'],
@@ -67,13 +71,15 @@ const getPendingQueue = async (query = {}) => {
   if (rawType === 'all' || rawType === 'jobs') {
     const { count, rows } = await Job.findAndCountAll({
       where: { status: 'PENDING' },
-      include: [
-        {
-          model: Company,
-          as: 'company',
-          attributes: ['id', 'name', 'verify_status'],
-        },
-      ],
+      include: Company
+        ? [
+            {
+              model: Company,
+              as: 'company',
+              attributes: ['id', 'name', 'verify_status'],
+            },
+          ]
+        : [],
       order: [
         ['created_at', 'DESC'],
         ['id', 'DESC'],
@@ -96,7 +102,7 @@ const getPendingQueue = async (query = {}) => {
   return result;
 };
 
-const updateJobStatus = async (rawJobId, payload = {}) => {
+const updateJobStatus = async (rawJobId, payload = {}, reviewerId = null) => {
   const jobId = parsePositiveId(rawJobId);
   if (!jobId) {
     throw new ApiError(400, 'Invalid job ID', [
@@ -147,19 +153,22 @@ const updateJobStatus = async (rawJobId, payload = {}) => {
   }
 
   const job = await Job.findByPk(jobId, {
-    include: [
-      {
-        model: Company,
-        as: 'company',
-        attributes: ['id', 'name', 'verify_status'],
-      },
-    ],
+    include: Company
+      ? [
+          {
+            model: Company,
+            as: 'company',
+            attributes: ['id', 'name', 'verify_status'],
+          },
+        ]
+      : [],
   });
 
   if (!job) {
     throw new ApiError(404, `Job with ID ${jobId} not found`);
   }
 
+  const previousStatus = job.status;
   const updateData = { status: rawStatus };
   if (rawStatus === 'APPROVED') {
     updateData.reject_reason = null;
@@ -170,10 +179,79 @@ const updateJobStatus = async (rawJobId, payload = {}) => {
   }
 
   await job.update(updateData);
+
+  if (rawStatus === 'HIDDEN_TIER1' && DeletionQueue) {
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    await DeletionQueue.create({
+      target_type: 'JOB',
+      target_id: job.id,
+      previous_status: previousStatus,
+      status: 'PENDING_REVIEW',
+      reason: trimmedReason || 'Hidden by consultant (Tier-1)',
+      hidden_by: reviewerId,
+      hidden_at: now,
+      expires_at: expiresAt,
+    });
+  }
+
   return job;
+};
+
+const hideToTier1Queue = async (payload = {}, reviewerId = null) => {
+  const normalizedType = String(payload.target_type || '')
+    .trim()
+    .toUpperCase();
+  const targetId = parsePositiveId(payload.target_id);
+  const reason =
+    typeof payload.reason === 'string' ? payload.reason.trim() : '';
+
+  if (!['JOB', 'COMPANY'].includes(normalizedType)) {
+    throw new ApiError(400, 'target_type must be JOB or COMPANY');
+  }
+  if (!targetId) {
+    throw new ApiError(400, 'target_id must be a positive integer');
+  }
+  if (!reason) {
+    throw new ApiError(400, 'reason is required for Tier-1 soft hide');
+  }
+
+  const model = normalizedType === 'JOB' ? Job : Company;
+  const record = await model.findByPk(targetId);
+  if (!record) {
+    throw new ApiError(404, `${normalizedType} with ID ${targetId} not found`);
+  }
+
+  const previousStatus =
+    normalizedType === 'JOB' ? record.status : record.verify_status;
+
+  if (normalizedType === 'JOB') {
+    await record.update({ status: 'HIDDEN_TIER1', reject_reason: reason });
+  } else {
+    await record.update({ verify_status: 'HIDDEN_TIER1' });
+  }
+
+  let queueItem = null;
+  if (DeletionQueue) {
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    queueItem = await DeletionQueue.create({
+      target_type: normalizedType,
+      target_id: record.id,
+      previous_status: previousStatus,
+      status: 'PENDING_REVIEW',
+      reason,
+      hidden_by: reviewerId,
+      hidden_at: now,
+      expires_at: expiresAt,
+    });
+  }
+
+  return { record, queueItem };
 };
 
 module.exports = {
   getPendingQueue,
   updateJobStatus,
+  hideToTier1Queue,
 };
