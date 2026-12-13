@@ -7,7 +7,7 @@ const { authorizeRoles } = require('../middlewares/rbac.middleware');
 router.use(authenticate, authorizeRoles('CONSULTANT'));
 
 router.get('/pending', moderationController.getPendingQueue);
-router.patch('/jobs/:id/status', moderationController.updateJobModerationStatus);
+router.patch('/jobs/:id/status', moderationController.updateJobStatus);
 router.post('/hide', moderationController.hideViolationTier1);
 
 module.exports = router;
