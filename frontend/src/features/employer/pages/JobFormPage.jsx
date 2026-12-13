@@ -29,6 +29,19 @@ const FALLBACK_LOCATIONS = [
   'Khác',
 ];
 
+const FALLBACK_SKILLS = [
+  { id: 1, name: 'JavaScript' },
+  { id: 2, name: 'Node.js' },
+  { id: 3, name: 'Express.js' },
+  { id: 4, name: 'React' },
+  { id: 5, name: 'MySQL' },
+  { id: 6, name: 'RESTful API' },
+  { id: 7, name: 'Git' },
+  { id: 8, name: 'HTML/CSS' },
+  { id: 9, name: 'TypeScript' },
+  { id: 10, name: 'Docker' },
+];
+
 const today = () => new Date(new Date().toDateString());
 const salaryField = (label) =>
   z.coerce
@@ -131,9 +144,41 @@ export default function JobFormPage() {
     return uniqueLocations.map((loc) => ({ value: loc, label: loc }));
   }, [locations, job.data?.location]);
 
+  const availableSkills = useMemo(() => {
+    const base =
+      Array.isArray(skills) && skills.length > 0 ? skills : FALLBACK_SKILLS;
+    const map = new Map();
+    base.forEach((s) => {
+      if (s && s.id !== undefined && s.name) {
+        map.set(String(s.id), { id: Number(s.id), name: String(s.name) });
+      }
+    });
+    if (Array.isArray(job.data?.skills)) {
+      job.data.skills.forEach((s) => {
+        if (s && s.id !== undefined && s.name && !map.has(String(s.id))) {
+          map.set(String(s.id), { id: Number(s.id), name: String(s.name) });
+        }
+      });
+    }
+    return Array.from(map.values());
+  }, [skills, job.data?.skills]);
+
   useEffect(() => {
     if (!job.data) return;
     const j = job.data;
+    const jobSkills = Array.isArray(j.skills) ? j.skills : [];
+    const requiredIds = jobSkills
+      .filter((s) => s.isRequired)
+      .map((s) => String(s.id));
+    const preferredIds = Array.from(
+      new Set([
+        ...jobSkills.filter((s) => !s.isRequired).map((s) => String(s.id)),
+        ...(Array.isArray(j.preferredSkillIds)
+          ? j.preferredSkillIds.map(String)
+          : []),
+      ])
+    );
+
     reset({
       title: j.title,
       level: j.level,
@@ -144,12 +189,8 @@ export default function JobFormPage() {
       deadline: j.deadline.slice(0, 10),
       description: j.description,
       requirements: j.requirements,
-      requiredSkillIds: j.skills
-        .filter((s) => s.isRequired)
-        .map((s) => String(s.id)),
-      preferredSkillIds: j.skills
-        .filter((s) => !s.isRequired)
-        .map((s) => String(s.id)),
+      requiredSkillIds: requiredIds,
+      preferredSkillIds: preferredIds,
     });
   }, [job.data, reset]);
 
@@ -160,8 +201,8 @@ export default function JobFormPage() {
         location: v.location.trim(),
         salaryMin: v.salaryMin * 1_000_000,
         salaryMax: v.salaryMax * 1_000_000,
-        requiredSkillIds: v.requiredSkillIds.map(Number),
-        preferredSkillIds: v.preferredSkillIds.map(Number),
+        requiredSkillIds: Array.from(new Set((v.requiredSkillIds || []).map(Number))),
+        preferredSkillIds: Array.from(new Set((v.preferredSkillIds || []).map(Number))),
       }),
     onSuccess: () =>
       navigate('/employer/jobs', {
@@ -263,15 +304,16 @@ export default function JobFormPage() {
         <SkillGroup
           legend="Kỹ năng bắt buộc"
           name="requiredSkillIds"
-          skills={skills}
+          skills={availableSkills}
           register={register}
           error={errors.requiredSkillIds?.message}
         />
         <SkillGroup
           legend="Kỹ năng ưu tiên"
           name="preferredSkillIds"
-          skills={skills}
+          skills={availableSkills}
           register={register}
+          error={errors.preferredSkillIds?.message}
         />
         <div className="flex gap-3">
           <Button type="submit" loading={mutation.isPending}>
