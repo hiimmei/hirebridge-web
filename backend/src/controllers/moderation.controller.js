@@ -32,7 +32,17 @@ const updateJobStatus = async (req, res, next) => {
   }
 };
 
+const hideViolationTier1 = async (req, res, next) => {
+  try {
+    const result = await moderationService.hideToTier1Queue(req.body, req.user.id);
+    return sendSuccess(res, 200, 'Record moved to Tier-1 review queue', result);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   getPendingQueue,
   updateJobStatus,
+  hideViolationTier1,
 };
